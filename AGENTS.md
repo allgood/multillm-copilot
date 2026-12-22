@@ -944,6 +944,7 @@ All logs use the `logger` singleton with `category.subcategory` tag format:
 - `openai.stream.*` / `anthropic.stream.*` — Streaming processing
 - `apiKey.missing` — API Key missing
 - `autoModel.resolved` — Auto model selection (from, to, taskType, score, reasons)
+- `conversationUsage.report.failed` — Non-fatal usage summary emission failure
 
 ---
 
