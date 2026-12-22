@@ -12,6 +12,7 @@ import {
     isModelDeprecated,
     type ProviderId,
 } from "./catalogModels";
+import { createAutoModelInfo } from "./autoModelSelector";
 
 /**
  * Five-minute cache for dynamic model list fetches.
@@ -429,6 +430,14 @@ export async function getAllModelInfos(
     for (const provider of providers) {
         const group = provider.group || provider.label;
         const staticModelIds = new Set<string>();
+
+        // Auto model (virtual entry for intelligent model selection)
+        const autoModel = createAutoModelInfo(provider.id, group);
+        const autoModelId = (autoModel as { id: string }).id;
+        if (!seenIds.has(autoModelId)) {
+            seenIds.add(autoModelId);
+            infos.push(autoModel);
+        }
 
         // Static models
         if (provider.models) {

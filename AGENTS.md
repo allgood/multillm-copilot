@@ -410,6 +410,7 @@ generateCommitMsg(secrets, scm?)
 ```
 src/
 ├── apiModelList.ts                       # API model list fetching
+├── autoModelSelector.ts                  # Auto model selection logic (task classification, scoring)
 ├── catalogModels.ts                      # Unified catalog model resolution/build layer (Go + Zen)
 ├── commonApi.ts                          # API abstract base class
 ├── extension.ts                          # Extension entry (activate/deactivate)
@@ -456,6 +457,7 @@ src/
 | File | Lines | Responsibility |
 |------|------|------|
 | `extension.ts` | ~430 | Extension activation/deactivation, registers Provider and 10 commands, first-install welcome page guidance |
+| `autoModelSelector.ts` | ~300 | Auto model selection: task classification (vision/reasoning/coding/long_context/simple), model scoring based on capabilities and task requirements, best model resolution |
 | `providers.ts` | ~520 | Multi-provider config reading, dynamic model cache, API key management, model config resolution, forced rescan |
 | `providerEditor.ts` | ~510 | Provider configuration GUI editor (add/edit/delete providers, model list, API key setup) |
 | `provider.ts` | ~1150 | Implements `LanguageModelChatProvider`, handles full chat request flow and image proxy multi-round loop |
@@ -941,3 +943,71 @@ All logs use the `logger` singleton with `category.subcategory` tag format:
 - `commit.start/end/error` — Commit message generation
 - `openai.stream.*` / `anthropic.stream.*` — Streaming processing
 - `apiKey.missing` — API Key missing
+- `autoModel.resolved` — Auto model selection (from, to, taskType, score, reasons)
+
+---
+
+## 7. Auto Model Selection
+
+### 7.1 Overview
+
+The extension includes an intelligent "Auto" model selection feature that automatically chooses the best model from a provider's available models based on the task requirements. This appears as a virtual "Auto (Best Model)" entry in the model picker for each provider.
+
+### 7.2 Task Classification
+
+The system analyzes incoming messages to classify the task type:
+
+| Task Type | Detection Criteria | Model Preferences |
+|-----------|-------------------|-------------------|
+| **vision** | Images in messages | Vision-capable models (score +100) |
+| **reasoning** | Keywords: "analyze", "solve", "prove", "logic", etc. | Reasoning models, large context, high output |
+| **coding** | Keywords: "code", "function", "implement", "```", etc. | Reasoning models, large context, tool calling |
+| **long_context** | Total message length > 50k chars | Very large context windows (200k+) |
+| **simple** | Default fallback | Efficient models, no reasoning overhead |
+
+### 7.3 Model Scoring
+
+Models are scored based on:
+- **Capabilities**: Vision support, reasoning mode, tool calling
+- **Context window**: Larger contexts score higher for complex tasks
+- **Output limits**: Higher limits preferred for code/reasoning
+- **Cost**: Lower cost models get a small bonus
+- **Task fit**: Specific bonuses based on task type
+
+### 7.4 Configuration
+
+The auto model appears in the picker as `ProviderName » Auto (Best Model)`. Users can still configure reasoning effort, which influences the selection:
+- **Disabled**: May select non-reasoning models for efficiency
+- **Enabled/High/Max**: Strongly prefers reasoning-capable models
+
+### 7.5 Implementation Files
+
+| File | Responsibility |
+|------|----------------|
+| `src/autoModelSelector.ts` | Task classification, model scoring, selection logic |
+| `src/providers.ts` | Injects auto model entry into model list |
+| `src/provider.ts` | Intercepts auto model requests, resolves to best model |
+
+### 7.6 Usage Flow
+
+```
+User selects "Auto (Best Model)" from picker
+  ↓
+provideLanguageModelChatResponse() detects auto model
+  ↓
+classifyTask(messages) → TaskType
+  ↓
+selectBestModel(availableModels, taskType, providerId)
+  ↓
+Resolve selected model's config and continue with normal flow
+```
+
+### 7.7 Logging
+
+Auto model selections are logged with:
+- Task type classification
+- Selected model ID
+- Score and reasons
+- Number of candidates evaluated
+
+Example: `autoModel.selected { taskType: "coding", selectedModel: "opencode-go:deepseek-v4-pro", score: 85, reasons: ["reasoning for code", "large context for code"], candidates: 24 }`

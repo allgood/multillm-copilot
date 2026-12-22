@@ -49,6 +49,7 @@ import { createVisionToolHistoryPart } from "./vision/historyPart";
 import type { VisionToolHistoryEntry } from "./vision/historyCodec";
 import { logger } from "./logger";
 import { l10n } from "./localize";
+import { classifyTask, selectBestModel, isAutoModel, getAutoModelProviderId } from "./autoModelSelector";
 
 /**
  * Native Copilot Token Indicator
@@ -173,8 +174,34 @@ export class MultiLLMChatModelProvider implements LanguageModelChatProvider {
         try {
             const config = vscode.workspace.getConfiguration();
 
+            // Auto model resolution: if user selected "Auto", resolve to best model
+            let resolvedModel = model;
+            if (isAutoModel(model.id)) {
+                const providerId = getAutoModelProviderId(model.id);
+                const allModels = await this.provideLanguageModelChatInformation(
+                    { prompt: true, selectedModels: [], silent: false } as PrepareLanguageModelChatModelOptions,
+                    token
+                );
+                const taskType = classifyTask(messages);
+                const selected = selectBestModel(allModels, taskType, providerId);
+                
+                if (selected) {
+                    const realModel = allModels.find(m => m.id === selected.modelId);
+                    if (realModel) {
+                        resolvedModel = realModel;
+                        logger.info("autoModel.resolved", {
+                            from: model.id,
+                            to: resolvedModel.id,
+                            taskType,
+                            score: selected.score,
+                            reasons: selected.reasons
+                        });
+                    }
+                }
+            }
+
             // Resolve model config from provider system
-            const um = getModelConfig(model.id);
+            const um = getModelConfig(resolvedModel.id);
 
             // Apply reasoning effort
             if (um) {
