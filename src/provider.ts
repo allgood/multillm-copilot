@@ -50,6 +50,7 @@ import type { VisionToolHistoryEntry } from "./vision/historyCodec";
 import { logger } from "./logger";
 import { l10n } from "./localize";
 import { classifyTask, selectBestModel, isAutoModel, getAutoModelProviderId } from "./autoModelSelector";
+import { recordConversationUsage, formatConversationUsageTable, refreshGoPlanUsage } from "./conversationUsage";
 
 /**
  * Native Copilot Token Indicator
@@ -343,6 +344,15 @@ export class MultiLLMChatModelProvider implements LanguageModelChatProvider {
                         updateCumulativeTooltip(this.statusBarItem);
                         updateStatusBarWithApiPrompt(this.statusBarItem);
                     }
+                    // Record conversation usage
+                    recordConversationUsage(
+                        model.id,
+                        model.name,
+                        usage.promptTokens,
+                        usage.completionTokens,
+                        usage.cacheHitTokens ?? 0,
+                        usage.cacheMissTokens ?? 0
+                    );
                 };
                 const anthropicMessages = await anthropicApi.convertMessages(messages, modelConfig);
 
@@ -419,6 +429,15 @@ export class MultiLLMChatModelProvider implements LanguageModelChatProvider {
                         updateCumulativeTooltip(this.statusBarItem);
                         updateStatusBarWithApiPrompt(this.statusBarItem);
                     }
+                    // Record conversation usage
+                    recordConversationUsage(
+                        model.id,
+                        model.name,
+                        usage.promptTokens,
+                        usage.completionTokens,
+                        usage.cacheHitTokens ?? 0,
+                        usage.cacheMissTokens ?? 0
+                    );
                 };
                 const responsesInput = await responsesApi.convertMessages(messages, modelConfig);
 
@@ -489,6 +508,15 @@ export class MultiLLMChatModelProvider implements LanguageModelChatProvider {
                         updateCumulativeTooltip(this.statusBarItem);
                         updateStatusBarWithApiPrompt(this.statusBarItem);
                     }
+                    // Record conversation usage
+                    recordConversationUsage(
+                        model.id,
+                        model.name,
+                        usage.promptTokens,
+                        usage.completionTokens,
+                        usage.cacheHitTokens ?? 0,
+                        usage.cacheMissTokens ?? 0
+                    );
                 };
                 const openaiMessages = await openaiApi.convertMessages(messages, modelConfig);
 
@@ -575,6 +603,15 @@ export class MultiLLMChatModelProvider implements LanguageModelChatProvider {
                     recordUsage(fallbackUsage);
                     updateCumulativeTooltip(this.statusBarItem);
                 }
+                // Record conversation usage
+                recordConversationUsage(
+                    model.id,
+                    model.name,
+                    estimatedInputTokens,
+                    estimatedOutputTokens,
+                    0,
+                    0
+                );
             }
         } catch (err) {
             const errMessage = err instanceof Error ? err.message : String(err);
@@ -638,6 +675,18 @@ export class MultiLLMChatModelProvider implements LanguageModelChatProvider {
                 })
             );
             this._lastRequestTime = Date.now();
+
+            // Emit conversation usage summary table
+            if (requestUsage && !token.isCancellationRequested) {
+                // Refresh Go plan usage if this was an OpenCode Go model
+                if (model.id.startsWith("opencode-go:")) {
+                    await refreshGoPlanUsage(this.secrets);
+                }
+                const usageTable = formatConversationUsageTable();
+                if (usageTable) {
+                    progress.report(new vscode.LanguageModelTextPart("\n\n" + usageTable));
+                }
+            }
         }
     }
 
