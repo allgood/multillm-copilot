@@ -560,6 +560,7 @@ export const HARDCODED_CATALOG: HardcodedCatalogData = {
             "context": 262144,
             "output": 262144
           },
+          "status": "deprecated",
           "cost": {
             "input": 0.95,
             "output": 4,
@@ -3230,6 +3231,7 @@ export const HARDCODED_CATALOG: HardcodedCatalogData = {
             "context": 262144,
             "output": 262144
           },
+          "status": "deprecated",
           "cost": {
             "input": 0.95,
             "output": 4,
