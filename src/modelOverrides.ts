@@ -92,6 +92,9 @@ export const MODEL_OVERRIDES: Record<string, ModelMetaOverride> = {
     "glm-5.3": { thinkingMode: "always", supportsThinkingParam: false },
     "glm-5.3-flash": { thinkingMode: "always", supportsThinkingParam: false },
 
+    // ── Kimi ── kimi-k2.7-code no longer available on OpenCode platform
+    "kimi-k2.7-code": { status: "deprecated" },
+
     // ── Beam Free ── inference rejects the Chat Completions `thinking` field
     // with 400 unsupported_parameter while accepting reasoning_effort. Omit the
     // field and hide the off switch.
