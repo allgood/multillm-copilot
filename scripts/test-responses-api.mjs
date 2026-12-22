@@ -108,9 +108,8 @@ try {
     assert.equal(
         convertToolsToOpenAI(
             { tools: toolDefinitions, toolMode: vscodeShim.LanguageModelChatToolMode.Required },
-            "ox-alpha-free",
         ).tool_choice,
-        "auto",
+        "required",
     );
     assert.equal(
         convertToolsToOpenAI(
