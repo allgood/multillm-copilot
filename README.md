@@ -21,6 +21,11 @@ Multi-LLM Provider for Copilot is a VS Code extension that lets you configure ar
 - Temperature presets
 - Status bar with cumulative token tracking
 
+To view usage without adding it to chat responses, select the usage icon below the
+chat input (on supported newer VS Code versions), or run **Multi-LLM: Show Session
+Usage** from the Command Palette. Totals cover all conversations since extension
+startup; displayed prices are estimates, not actual charges.
+
 ## Quick Start
 
 ### 1. Install

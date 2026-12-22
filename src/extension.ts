@@ -13,6 +13,7 @@ import { manageProvidersCommand } from "./providerEditor";
 import { prepareLanguageModelChatInformation, resetAutoDiscoveryState } from "./provideModel";
 import { initSessionRouting, resetSessionRouting } from "./sessionRouting";
 import { validateBaseUrl } from "./utils";
+import { showConversationUsage } from "./conversationUsage";
 
 export function activate(context: vscode.ExtensionContext) {
     // Initialize logger
@@ -90,6 +91,10 @@ export function activate(context: vscode.ExtensionContext) {
     );
 
     // ── OpenCode Go plan usage ───────────────────────────────────────
+
+    context.subscriptions.push(
+        vscode.commands.registerCommand("multiLLM.showConversationUsage", () => showConversationUsage(context.secrets))
+    );
 
     // Command to check / refresh the OpenCode Go plan usage.
     // Also bound to clicking the status bar item (see statusBar.ts).

@@ -1,9 +1,7 @@
 /**
  * Conversation usage tracking.
  *
- * Tracks token usage, costs, and Go plan consumption across all models used
- * in a conversation. Emits a summary table after each completion showing
- * per-model breakdown and conversation totals.
+ * Tracks usage across the extension session for display on demand.
  */
 
 import * as vscode from "vscode";
@@ -11,6 +9,7 @@ import { logger } from "./logger";
 import { getGoUsageCached, type GoUsageResult } from "./goUsage";
 import { getProviderApiKey } from "./providers";
 import { OPENCODE_GO_PROVIDER_ID } from "./utils";
+import { l10n } from "./localize";
 
 /**
  * Usage record for a single model in the conversation.
@@ -185,7 +184,8 @@ export function formatConversationUsageTable(): string {
     }
 
     const lines: string[] = [];
-    lines.push("## 📊 Conversation Usage Summary\n");
+    lines.push(`# ${l10n("Session Usage Summary")}\n`);
+    lines.push(`${l10n("Totals include all conversations since the extension started. Prices are estimates, not actual charges.")}\n`);
     lines.push("| Model | Requests | Input | Output | Cache Hit | Total Tokens | Cost |");
     lines.push("|-------|----------|-------|--------|-----------|--------------|------|");
 
@@ -240,6 +240,22 @@ function formatTokens(tokens: number): string {
  */
 export function getConversationUsage(): ConversationUsage {
     return conversationUsage;
+}
+
+/** Open the session usage table in a Markdown preview. */
+export async function showConversationUsage(secrets: vscode.SecretStorage): Promise<void> {
+    if (conversationUsage.models.size === 0) {
+        await vscode.window.showInformationMessage(l10n("No model usage has been recorded yet."));
+        return;
+    }
+    if ([...conversationUsage.models.keys()].some(id => id.startsWith(`${OPENCODE_GO_PROVIDER_ID}:`))) {
+        await refreshGoPlanUsage(secrets);
+    }
+    const document = await vscode.workspace.openTextDocument({
+        language: "markdown",
+        content: formatConversationUsageTable(),
+    });
+    await vscode.commands.executeCommand("markdown.showPreview", document.uri);
 }
 
 /**

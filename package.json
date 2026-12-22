@@ -98,9 +98,21 @@
 				"command": "multiLLM.checkUsage",
 				"category": "%commandCategory%",
 				"title": "%command.checkUsage%"
+			},
+			{
+				"command": "multiLLM.showConversationUsage",
+				"category": "%commandCategory%",
+				"title": "%command.showConversationUsage%",
+				"icon": "$(graph)"
 			}
 		],
 		"menus": {
+			"chat/input/status": [
+				{
+					"command": "multiLLM.showConversationUsage",
+					"group": "navigation"
+				}
+			],
 			"scm/title": [
 				{
 					"command": "multiLLM.generateGitCommitMessage",
@@ -565,7 +577,7 @@
 	"scripts": {
 		"vscode:prepublish": "npm run compile",
 		"compile": "tsc -p ./",
-		"test": "npm run compile && node scripts/test-api-mode.mjs && node scripts/test-responses-api.mjs && node scripts/test-vision-history.mjs && node scripts/test-anthropic-tool-result-merge.mjs && node scripts/test-base-url.mjs && node scripts/test-auto-model.mjs",
+		"test": "npm run compile && node scripts/test-api-mode.mjs && node scripts/test-responses-api.mjs && node scripts/test-vision-history.mjs && node scripts/test-anthropic-tool-result-merge.mjs && node scripts/test-base-url.mjs && node scripts/test-auto-model.mjs && node scripts/test-session-usage.mjs",
 		"test:api-mode": "npm run compile && node scripts/test-api-mode.mjs",
 		"test:responses-api": "npm run compile && node scripts/test-responses-api.mjs",
 		"test:vision-history": "npm run compile && node scripts/test-vision-history.mjs",

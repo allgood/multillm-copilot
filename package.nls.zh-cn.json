@@ -11,6 +11,7 @@
 	"command.resetSessionRouting": "重置会话路由",
 	"command.setInferenceBaseUrl": "设置代理 Base URL",
 	"command.checkUsage": "查询 OpenCode Go 用量",
+	"command.showConversationUsage": "显示会话用量",
 	"config.title": "Multi-LLM Provider for Copilot",
 	"config.providers.desc": "LLM 提供商列表。每个提供商定义 Base URL、API 模式、模型列表等信息。模型将在 Copilot Chat 模型选择器中按 group 字段分组显示，enable 控制是否启用。",
 	"config.commitLanguage.desc": "生成提交消息的语言。'auto' 从最近的提交中自动检测语言。",

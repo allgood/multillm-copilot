@@ -8,6 +8,9 @@ const zhCN: Record<string, string> = {
     "Token Usage": "Token 使用量",
     "Current model token usage": "当前模型 token 使用量",
     "Ready": "就绪",
+    "Session Usage Summary": "会话用量汇总",
+    "Totals include all conversations since the extension started. Prices are estimates, not actual charges.": "总量包含扩展启动后的所有对话。价格仅为估算，并非实际费用。",
+    "No model usage has been recorded yet.": "尚未记录模型用量。",
 
     // statusBar Go usage tooltip section
     "Week": "周",

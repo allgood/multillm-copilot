@@ -11,6 +11,7 @@
 	"command.resetSessionRouting": "Reset Session Routing",
 	"command.setInferenceBaseUrl": "Set Proxy Base URL",
 	"command.checkUsage": "Check OpenCode Go Usage",
+	"command.showConversationUsage": "Show Session Usage",
 	"config.title": "Multi-LLM Provider for Copilot",
 	"config.providers.desc": "List of LLM providers. Each provider defines a base URL, API mode (openai/anthropic/auto), model list, and authentication. Models show up in Copilot Chat's model picker grouped by the provider's group field.",
 	"config.commitLanguage.desc": "Language for commit messages. 'auto' detects from recent commits.",

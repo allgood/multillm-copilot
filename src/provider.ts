@@ -50,7 +50,7 @@ import type { VisionToolHistoryEntry } from "./vision/historyCodec";
 import { logger } from "./logger";
 import { l10n } from "./localize";
 import { classifyTask, selectBestModel, isAutoModel, getAutoModelProviderId } from "./autoModelSelector";
-import { recordConversationUsage, formatConversationUsageTable, refreshGoPlanUsage } from "./conversationUsage";
+import { recordConversationUsage } from "./conversationUsage";
 
 /**
  * Native Copilot Token Indicator
@@ -679,33 +679,6 @@ export class MultiLLMChatModelProvider implements LanguageModelChatProvider {
             );
             this._lastRequestTime = Date.now();
 
-            // Emit conversation usage summary only after a completed (non-cancelled) response.
-            if (requestUsage && !token.isCancellationRequested) {
-                try {
-                    // Refresh Go plan usage if this was an OpenCode Go model
-                    if (model.id.startsWith("opencode-go:")) {
-                        await refreshGoPlanUsage(this.secrets);
-                    }
-                    const usageTable = formatConversationUsageTable();
-                    if (usageTable) {
-                        const table = "\n\n---\n" + usageTable;
-                        try {
-                            progress.report(new vscode.LanguageModelDataPart(
-                                new TextEncoder().encode(table),
-                                "text/markdown"
-                            ) as unknown as vscode.LanguageModelResponsePart);
-                        } catch {
-                            // Fallback for runtimes that don't accept markdown data parts.
-                            progress.report(new vscode.LanguageModelTextPart(table));
-                        }
-                    }
-                } catch (usageError) {
-                    logger.warn("conversationUsage.report.failed", {
-                        modelId: model.id,
-                        error: usageError instanceof Error ? usageError.message : String(usageError),
-                    });
-                }
-            }
         }
     }
 

@@ -36,7 +36,10 @@ class Api {
     constructor(id) { apiModelId = id; }
     async convertMessages() { return []; }
     prepareRequestBody(body) { return body; }
-    async processStreamingResponse() { this.onUsage({ promptTokens: 10, completionTokens: 2 }); }
+    async processStreamingResponse(_body, progress) {
+        progress.report(new TextPart("Answer"));
+        this.onUsage({ promptTokens: 10, completionTokens: 2 });
+    }
 }
 const mocks = {
     vscode,
@@ -65,7 +68,7 @@ const mocks = {
     "./vision/historyPart": {},
     "./conversationUsage": {
         recordConversationUsage: id => { recordedModel = id; },
-        formatConversationUsageTable: () => "",
+        formatConversationUsageTable: () => "Usage summary",
         refreshGoPlanUsage: async () => {},
     },
 };
@@ -94,11 +97,14 @@ try {
     for (mode of ["openai", "openai-responses", "anthropic"]) {
         candidates = [auto, other, real];
         posted = undefined;
-        await provider.provideLanguageModelChatResponse(auto, messages, {}, { report() {} }, token);
+        const parts = [];
+        await provider.provideLanguageModelChatResponse(auto, messages, {}, { report(part) { parts.push(part); } }, token);
         assert.equal(posted.model, "real-model", mode);
         assert.equal(apiModelId, real.id, mode);
         assert.equal(recordedModel, real.id, mode);
         assert.equal(keyProvider, "opencode-go", mode);
+        assert.deepEqual(parts.filter(part => part instanceof TextPart).map(part => part.value), ["Answer"], mode);
+        assert.deepEqual(parts.filter(part => part instanceof DataPart).map(part => part.mimeType), ["usage"], mode);
     }
 
     candidates = [auto, other];
