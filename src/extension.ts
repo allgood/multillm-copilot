@@ -292,8 +292,15 @@ export function activate(context: vscode.ExtensionContext) {
                 presetId?: string;
             }
 
+            // A preset without a temperature sends no parameter at all and
+            // leaves the model on the provider default.
+            const formatPresetTemperature = (p: ModelPreset): string =>
+                p.temperature === undefined || p.temperature === null
+                    ? l10n("provider default")
+                    : String(p.temperature);
+
             const presetItems: PresetQuickPickItem[] = presets.map((p) => ({
-                label: `${l10n(p.label)} (${p.temperature})${p.id === currentPresetId ? l10n(" (current)") : ""}`,
+                label: `${l10n(p.label)} (${formatPresetTemperature(p)})${p.id === currentPresetId ? l10n(" (current)") : ""}`,
                 presetId: p.id,
             }));
 
@@ -324,10 +331,15 @@ export function activate(context: vscode.ExtensionContext) {
             if (presetId) {
                 const matchedPreset = presets.find((p) => p.id === presetId);
                 if (matchedPreset) {
+                    const presetTemperature = matchedPreset.temperature ?? null;
                     await config.update("multiLLM.modelPreset", matchedPreset.id, vscode.ConfigurationTarget.Global);
-                    await config.update("multiLLM.temperature", matchedPreset.temperature, vscode.ConfigurationTarget.Global);
+                    await config.update("multiLLM.temperature", presetTemperature, vscode.ConfigurationTarget.Global);
                     vscode.window.showInformationMessage(
-                        l10nFormat("Set to temperature: {0} ({1})", String(matchedPreset.temperature), l10n(matchedPreset.label))
+                        l10nFormat(
+                            presetTemperature === null ? "Set to {0} ({1})" : "Set to temperature: {0} ({1})",
+                            formatPresetTemperature(matchedPreset),
+                            l10n(matchedPreset.label),
+                        )
                     );
                 }
             } else {

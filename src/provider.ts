@@ -13,6 +13,7 @@ import {
 import * as path from "path";
 
 import type { ApiMode, ModelPreset, MultiLLMModelItem } from "./types";
+import { DEFAULT_PRESET_ID, applyTemperaturePreset } from "./temperaturePreset";
 
 import {
     createRetryConfig,
@@ -195,34 +196,16 @@ export class MultiLLMChatModelProvider implements LanguageModelChatProvider {
                 }
             }
 
-            // Inject temperature & top_p from presets or custom settings
+            // Inject temperature & top_p from model preset or custom settings.
+            // The default preset sends neither parameter (provider default).
             if (um) {
-                if (um.supportsTemperature !== false) {
-                    const tempPreset = config.get<string>("multiLLM.modelPreset", "custom");
-                    if (tempPreset !== "custom") {
-                        const presets = config.get<ModelPreset[]>("multiLLM.modelPresets", []);
-                        const matchedPreset = presets.find((p) => p.id === tempPreset);
-                        if (matchedPreset) {
-                            um.temperature = matchedPreset.temperature;
-                        }
-                    } else {
-                        const userTemperature = config.get<number | null>("multiLLM.temperature", null);
-                        if (userTemperature !== null) {
-                            um.temperature = userTemperature;
-                        }
-                        const userTopP = config.get<number | null>("multiLLM.top_p", null);
-                        if (userTopP !== null) {
-                            um.top_p = userTopP;
-                        } else {
-                            // Keep top_p undefined so the model uses its default
-                            um.top_p = undefined;
-                        }
-                    }
-                } else {
-                    // Model does not support temperature; ensure it's not sent
-                    um.temperature = undefined;
-                    um.top_p = undefined;
-                }
+                applyTemperaturePreset(
+                    um,
+                    config.get<string>("multiLLM.modelPreset", DEFAULT_PRESET_ID),
+                    config.get<ModelPreset[]>("multiLLM.modelPresets", []),
+                    config.get<number | null>("multiLLM.temperature", null),
+                    config.get<number | null>("multiLLM.top_p", null),
+                );
             }
 
             // Determine API mode and base URL from model config.
