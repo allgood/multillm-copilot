@@ -92,6 +92,11 @@ export const MODEL_OVERRIDES: Record<string, ModelMetaOverride> = {
     "glm-5.3": { thinkingMode: "always", supportsThinkingParam: false },
     "glm-5.3-flash": { thinkingMode: "always", supportsThinkingParam: false },
 
+    // ── Beam Free ── inference rejects the Chat Completions `thinking` field
+    // with 400 unsupported_parameter while accepting reasoning_effort. Omit the
+    // field and hide the off switch.
+    "beam-free": { thinkingMode: "always", supportsThinkingParam: false },
+
     // ── OpenAI GPT Luna ── the upstream catalog advertises temperature
     // support, but these models are served over the Responses protocol and
     // reject the parameter there with 400 "Unsupported parameter:
