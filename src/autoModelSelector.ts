@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import type { LanguageModelChatInformation, LanguageModelChatRequestMessage } from "vscode";
 import type { MultiLLMModelItem } from "./types";
-import { getModelConfig } from "./providers";
+import { getModelConfig, parseCompositeModelId } from "./providers";
 import { logger } from "./logger";
 
 /**
@@ -214,12 +214,16 @@ export function selectBestModel(
     const scores: ModelScore[] = [];
 
     for (const modelInfo of availableModels) {
-        // Filter by provider if specified
-        if (providerFilter && modelInfo.family !== providerFilter) {
+        // Family is a display grouping and can differ from the provider ID.
+        if (isAutoModel(modelInfo.id) ||
+            (providerFilter && parseCompositeModelId(modelInfo.id).providerId !== providerFilter)) {
             continue;
         }
 
         const modelConfig = getModelConfig(modelInfo.id);
+        if (!modelConfig) {
+            continue;
+        }
         const score = scoreModelForTask(modelInfo, modelConfig, taskType);
         scores.push(score);
     }

@@ -176,33 +176,36 @@ export class MultiLLMChatModelProvider implements LanguageModelChatProvider {
             const config = vscode.workspace.getConfiguration();
 
             // Auto model resolution: if user selected "Auto", resolve to best model
-            let resolvedModel = model;
             if (isAutoModel(model.id)) {
                 const providerId = getAutoModelProviderId(model.id);
+                if (!providerId) {
+                    throw new Error(`Invalid auto model ID: ${model.id}`);
+                }
                 const allModels = await this.provideLanguageModelChatInformation(
-                    { prompt: true, selectedModels: [], silent: false } as PrepareLanguageModelChatModelOptions,
+                    { silent: true },
                     token
                 );
                 const taskType = classifyTask(messages);
                 const selected = selectBestModel(allModels, taskType, providerId);
-                
-                if (selected) {
-                    const realModel = allModels.find(m => m.id === selected.modelId);
-                    if (realModel) {
-                        resolvedModel = realModel;
-                        logger.info("autoModel.resolved", {
-                            from: model.id,
-                            to: resolvedModel.id,
-                            taskType,
-                            score: selected.score,
-                            reasons: selected.reasons
-                        });
-                    }
+                const realModel = allModels.find(m => m.id === selected?.modelId);
+                if (!selected || !realModel || isAutoModel(realModel.id)) {
+                    throw new Error(`No available model for auto selection in provider "${providerId}".`);
                 }
+                logger.info("autoModel.resolved", {
+                    from: model.id,
+                    to: realModel.id,
+                    taskType,
+                    score: selected.score,
+                    reasons: selected.reasons
+                });
+                model = realModel;
             }
 
             // Resolve model config from provider system
-            const um = getModelConfig(resolvedModel.id);
+            const um = getModelConfig(model.id);
+            if (!um) {
+                throw new Error(`Model configuration not found: ${model.id}`);
+            }
 
             // Apply reasoning effort
             if (um) {

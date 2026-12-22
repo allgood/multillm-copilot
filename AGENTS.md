@@ -560,7 +560,7 @@ Gets available language models list. Delegates to `prepareLanguageModelChatInfor
 Counts tokens in text or messages. Delegates to `countMessageTokens()`.
 
 #### `provideLanguageModelChatResponse(model, messages, options, progress, token): Promise<void>`
-Core method: handles chat requests with streaming responses. Includes model config resolution (provider config → catalog fallback), API Key validation, reasoning effort application, temperature/top_p injection, delay control, timeout management, API routing (OpenAI / OpenAI Responses / Anthropic), streaming parsing, image proxy interception handling, session ID registration, and error handling.
+Core method: handles chat requests with streaming responses. Resolves virtual Auto entries to a concrete model before configuration, credentials, API routing, usage accounting and session handling; fails explicitly if no candidate is available. Includes model config resolution (provider config → catalog fallback), API Key validation, reasoning effort application, temperature/top_p injection, delay control, timeout management, API routing (OpenAI / OpenAI Responses / Anthropic), streaming parsing, image proxy interception handling, session ID registration, and error handling.
 
 #### `private async _sendWithSessionFallback(send, rotateSession): Promise<Response>`
 Sends a request, retrying once with a rotated `x-opencode-session` when the failure is an upstream-provider error (session affinity can pin a conversation to a broken backend). The rotated ID is persisted for later turns inside `rotateSessionId()`.
@@ -830,7 +830,7 @@ npx tsc --noEmit
 # Continuous watch mode
 npm run watch
 
-# Run unit tests (compiles first)
+# Run unit tests including Auto routing regression tests (compiles first)
 npm test
 
 # Refresh the hardcoded catalog snapshot (release builds do this automatically)
@@ -999,7 +999,9 @@ classifyTask(messages) → TaskType
   ↓
 selectBestModel(availableModels, taskType, providerId)
   ↓
-Resolve selected model's config and continue with normal flow
+Exclude virtual Auto entries and filter by composite provider ID (not display family)
+  ↓
+Resolve selected model and use it throughout dispatch; fail if none is available
 ```
 
 ### 7.7 Logging
